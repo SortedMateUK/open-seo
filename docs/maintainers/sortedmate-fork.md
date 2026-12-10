@@ -23,6 +23,9 @@ so each release merges with as few conflicts as possible.
   only. `scripts/selfhost-secrets-guard.mjs` fails the run if a live Worker
   secret goes missing. The alchemy patch in `patches/` also skips env values
   that resolve to null, so an unset optional secret can't blank a kept one.
+- **Map key.** The Local SEO map's `GOOGLE_MAPS_API_KEY` (Map Tiles API) is its
+  own repo secret, appended to `.env.selfhost` by the deploy, not a line in
+  `ENV_SELFHOST` (10 Dec 2026).
 
 `src/shared/brand.test.ts` fails if a merge drops the plugin from
 `vite.config.ts`, if the plugin stops renaming, or if upstream renames the

@@ -19,6 +19,8 @@ name: Deploy self-host
 #   ENV_SELFHOST           Full contents of .env.selfhost, every key included:
 #                          the deploy sets each Worker secret from this file
 #                          and blanks any it leaves out, as upstream does.
+#   GOOGLE_MAPS_API_KEY    Optional. Map Tiles API key for the Local SEO map;
+#                          appended to .env.selfhost when set.
 
 on:
   workflow_dispatch:
@@ -87,10 +89,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # GOOGLE_MAPS_API_KEY (Map Tiles API, the Local SEO basemap) is its own
+      # repo secret, added after ENV_SELFHOST, so the key can change without
+      # rewriting the whole env file. Optional: left unset, the map stays off.
       - name: Write .env.selfhost
-        run: printf '%s\n' "$ENV_SELFHOST" > .env.selfhost
+        run: |
+          printf '%s\n' "$ENV_SELFHOST" > .env.selfhost
+          if [ -n "$GOOGLE_MAPS_API_KEY" ]; then
+            printf 'GOOGLE_MAPS_API_KEY=%s\n' "$GOOGLE_MAPS_API_KEY" >> .env.selfhost
+          fi
         env:
           ENV_SELFHOST: ${{ secrets.ENV_SELFHOST }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
 
       # The deploy blanks any secret the env file leaves out, so stop here
       # unless the keys the portal runs on are all set. Parsed the way the
